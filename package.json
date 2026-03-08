@@ -1,0 +1,16 @@
+{
+  "name": "3d-shooter-game",
+  "version": "1.0.0",
+  "description": "3D shooter game with geometric shapes using Three.js",
+  "main": "game.js",
+  "scripts": {
+    "dev": "serve",
+    "start": "serve"
+  },
+  "keywords": ["three.js", "3d", "shooter", "game"],
+  "author": "",
+  "license": "MIT",
+  "devDependencies": {
+    "serve": "^14.2.0"
+  }
+}

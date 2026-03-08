@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Shooter Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Game Canvas Container -->
+  <div id="game-container"></div>
+
+  <!-- UI Overlay -->
+  <div id="ui-overlay">
+    <div id="health-bar">
+      <div id="health-fill"></div>
+      <span id="health-text">Health: 100</span>
+    </div>
+    <div id="stamina-bar">
+      <div id="stamina-fill"></div>
+      <span id="stamina-text">Stamina: 100</span>
+    </div>
+    <div id="score-display">Score: <span id="score-value">0</span></div>
+    <div id="fire-mode">模式: <span id="fire-mode-text">单发</span> (1:单发 2:连发)</div>
+    <div id="crosshair">+</div>
+    <div id="aim-hint" style="position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); color: rgba(255, 255, 255, 0.7); font-size: 14px; text-shadow: 0 0 3px #000; pointer-events: none; opacity: 1; transition: opacity 0.3s;">右键瞄准</div>
+
+    <!-- Scope Overlay -->
+    <div id="scope-overlay">
+      <div class="scope-circle">
+        <div class="scope-bloom"></div>
+        <div class="scope-lines">
+          <div class="scope-line horizontal"></div>
+          <div class="scope-line vertical"></div>
+        </div>
+        <div class="scope-reticle">
+          <div class="reticle-circle reticle-circle-outer"></div>
+          <div class="reticle-circle reticle-circle-inner"></div>
+          <div class="reticle-dot"></div>
+          <div class="reticle-dash top"></div>
+          <div class="reticle-dash bottom"></div>
+          <div class="reticle-dash left"></div>
+          <div class="reticle-dash right"></div>
+        </div>
+        <div class="scope-flash"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Start Screen -->
+  <div id="start-screen">
+    <h1>3D SHAPE SHOOTER</h1>
+    <div class="difficulty-select">
+      <h2>Select Difficulty</h2>
+      <button class="difficulty-btn" data-difficulty="easy">Easy (简单)</button>
+      <button class="difficulty-btn" data-difficulty="normal">Normal (普通)</button>
+      <button class="difficulty-btn" data-difficulty="hard">Hard (困难)</button>
+    </div>
+    <div class="instructions">
+      <h2>Controls</h2>
+      <p><strong>WASD</strong> - Move</p>
+      <p><strong>Mouse</strong> - Look Around</p>
+      <p><strong>Left Click</strong> - Shoot</p>
+      <p><strong>R</strong> - Reload</p>
+      <p><strong>Space</strong> - Jump</p>
+      <p><strong>Shift</strong> - Sprint (急跑)</p>
+      <p><strong>Right Click</strong> - Aim (瞄准)</p>
+    </div>
+    <button id="start-button" class="hidden">START GAME</button>
+  </div>
+
+  <!-- Game Over Screen -->
+  <div id="game-over-screen" class="hidden">
+    <h1>GAME OVER</h1>
+    <p>Final Score: <span id="final-score">0</span></p>
+    <button id="restart-button">PLAY AGAIN</button>
+  </div>
+
+  <!-- Three.js from CDN -->
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+
+  <!-- Game Scripts -->
+  <script src="scene.js"></script>
+  <script src="bullet.js"></script>
+  <script src="enemy.js"></script>
+  <script src="medical.js"></script>
+  <script src="adrenaline.js"></script>
+  <script src="weapon.js"></script>
+  <script src="player.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

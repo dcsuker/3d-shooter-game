@@ -1,0 +1,490 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  overflow: hidden;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  background: #000;
+}
+
+#game-container {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+#game-container canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* UI Overlay */
+#ui-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Health Bar */
+#health-bar {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  width: 250px;
+  height: 30px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid #fff;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+#health-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #ff4444, #ff6666);
+  transition: width 0.3s ease;
+}
+
+#health-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-weight: bold;
+  text-shadow: 1px 1px 2px #000;
+}
+
+/* Stamina Bar */
+#stamina-bar {
+  position: absolute;
+  bottom: 55px;
+  left: 20px;
+  width: 250px;
+  height: 20px;
+  background: rgba(0, 0, 0, 0.7);
+  border: 2px solid #fff;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+#stamina-fill {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, #44ff88, #88ff44);
+  transition: width 0.1s ease, background 0.3s ease;
+}
+
+#stamina-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-weight: bold;
+  font-size: 14px;
+  text-shadow: 1px 1px 2px #000;
+}
+
+/* Score Display */
+#score-display {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  color: #fff;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 2px 2px 4px #000;
+  background: rgba(0, 0, 0, 0.5);
+  padding: 10px 20px;
+  border-radius: 5px;
+}
+
+/* Crosshair */
+#crosshair {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: #fff;
+  font-size: 24px;
+  font-weight: bold;
+  text-shadow: 0 0 5px #000;
+  transition: opacity 0.2s, transform 0.2s;
+}
+
+/* Scope Overlay - Aiming Functionality */
+#scope-overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  display: none; /* 默认隐藏 */
+}
+
+/* Aiming State - Only show scope when aiming */
+.aiming #scope-overlay {
+  display: block;
+}
+
+.aiming #crosshair {
+  display: none;
+}
+
+/* Scope Circle - Use viewport units for perfect circle */
+.scope-circle {
+  position: absolute;
+  top: 50vh;
+  left: 50vw;
+  transform: translate(-50%, -50%);
+  width: min(80vh, 80vw);
+  height: min(80vh, 80vw);
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.6);
+  box-shadow: 0 0 50px rgba(0, 0, 0, 0.9) inset;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Scope Crosshair Lines */
+.scope-lines {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(200vh, 200vw);
+  height: min(200vh, 200vw);
+  pointer-events: none;
+  border-radius: 50%;
+}
+
+.scope-line {
+  position: absolute;
+  background: rgba(0, 0, 0, 0.8);
+}
+
+.scope-line.horizontal {
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 2px;
+}
+
+.scope-line.vertical {
+  left: 50%;
+  top: 0;
+  width: 2px;
+  height: 100%;
+}
+
+/* Scope Reticle - Use min() for circular container */
+.scope-reticle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(60px, 60px);
+  height: min(60px, 60px);
+  pointer-events: none;
+  z-index: 2;
+}
+
+.reticle-circle {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+  border-radius: 50%;
+}
+
+.reticle-dot {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  background: rgba(255, 0, 0, 0.8);
+  border-radius: 50%;
+}
+
+.reticle-circle-outer {
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.5);
+}
+
+.reticle-circle-inner {
+  width: 20px;
+  height: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.reticle-dash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.6);
+  border-radius: 1px;
+}
+
+.reticle-dash.top {
+  transform: translate(-50%, -15px);
+}
+
+.reticle-dash.bottom {
+  transform: translate(-50%, 15px);
+}
+
+.reticle-dash.left {
+  transform: translate(-15px, -50%) rotate(90deg);
+}
+
+.reticle-dash.right {
+  transform: translate(15px, -50%) rotate(90deg);
+}
+
+/* Scope Bloom/Glare Effect */
+.scope-bloom {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vh, 100vw);
+  height: min(100vh, 100vw);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0.3;
+  border-radius: 50%;
+}
+
+/* Scope Animation for shooting */
+.scope-flash {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(100vh, 100vw);
+  height: min(100vh, 100vw);
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.3) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 3;
+  animation: scopeFlash 0.1s ease-out;
+  border-radius: 50%;
+}
+
+@keyframes scopeFlash {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.5);
+  }
+}
+
+/* Start Screen */
+#start-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  pointer-events: auto;
+  z-index: 100;
+}
+
+#start-screen h1 {
+  font-size: 48px;
+  margin-bottom: 40px;
+  color: #4488ff;
+  text-shadow: 0 0 20px #4488ff;
+}
+
+.instructions {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 30px 40px;
+  border-radius: 10px;
+  margin-bottom: 40px;
+  text-align: center;
+}
+
+.instructions h2 {
+  margin-bottom: 20px;
+  color: #4488ff;
+}
+
+.instructions p {
+  margin: 10px 0;
+  font-size: 18px;
+}
+
+.instructions strong {
+  color: #44ff88;
+}
+
+/* Difficulty Select */
+.difficulty-select {
+  background: rgba(255, 255, 255, 0.1);
+  padding: 30px;
+  border-radius: 10px;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+.difficulty-select h2 {
+  margin-bottom: 20px;
+  color: #4488ff;
+}
+
+.difficulty-btn {
+  display: block;
+  width: 200px;
+  padding: 12px 20px;
+  margin: 10px auto;
+  font-size: 18px;
+  background: linear-gradient(135deg, #555, #777);
+  border: 2px solid #888;
+  border-radius: 8px;
+  color: #fff;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.difficulty-btn:hover {
+  background: linear-gradient(135deg, #666, #888);
+  border-color: #aaa;
+  transform: scale(1.05);
+}
+
+.difficulty-btn.easy {
+  background: linear-gradient(135deg, #44ff88, #88ffaa);
+  border-color: #44ff88;
+  color: #003300;
+}
+
+.difficulty-btn.easy:hover {
+  background: linear-gradient(135deg, #66ffaa, #aaffcc);
+  box-shadow: 0 0 20px rgba(68, 255, 136, 0.6);
+}
+
+.difficulty-btn.normal {
+  background: linear-gradient(135deg, #4488ff, #88bbff);
+  border-color: #4488ff;
+  color: #000033;
+}
+
+.difficulty-btn.normal:hover {
+  background: linear-gradient(135deg, #66aaff, #aaddff);
+  box-shadow: 0 0 20px rgba(68, 136, 255, 0.6);
+}
+
+.difficulty-btn.hard {
+  background: linear-gradient(135deg, #ff4444, #ff8888);
+  border-color: #ff4444;
+  color: #330000;
+}
+
+.difficulty-btn.hard:hover {
+  background: linear-gradient(135deg, #ff6666, #ffaaaa);
+  box-shadow: 0 0 20px rgba(255, 68, 68, 0.6);
+}
+
+#start-button,
+#restart-button {
+  padding: 15px 40px;
+  font-size: 20px;
+  background: linear-gradient(135deg, #4488ff, #44ff88);
+  border: none;
+  border-radius: 10px;
+  color: #000;
+  font-weight: bold;
+  cursor: pointer;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+#start-button:hover,
+#restart-button:hover {
+  transform: scale(1.05);
+  box-shadow: 0 0 30px rgba(68, 136, 255, 0.8);
+}
+
+/* Game Over Screen */
+#game-over-screen {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(50, 0, 0, 0.9);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  color: #fff;
+  pointer-events: auto;
+  z-index: 100;
+}
+
+#game-over-screen.hidden {
+  display: none;
+}
+
+#game-over-screen h1 {
+  font-size: 48px;
+  margin-bottom: 20px;
+  color: #ff4444;
+  text-shadow: 0 0 20px #ff4444;
+}
+
+#game-over-screen p {
+  font-size: 24px;
+  margin-bottom: 30px;
+}
+
+/* Hit marker effect */
+.hit-marker {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 40px;
+  height: 40px;
+  border: 3px solid #ff0000;
+  border-radius: 50%;
+  animation: hitMarker 0.3s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes hitMarker {
+  0% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.5);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.5);
+  }
+}

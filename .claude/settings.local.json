@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm run:*)",
+      "Bash(npm start:*)",
+      "WebFetch(domain:localhost)",
+      "mcp__web-reader__webReader",
+      "WebSearch",
+      "Bash(netstat:*)",
+      "Bash(start:*)",
+      "Bash(curl:*)",
+      "Bash(dir:*)",
+      "Bash(ls:*)",
+      "Bash(python:*)"
+    ]
+  }
+}
