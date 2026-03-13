@@ -85,11 +85,11 @@ class AdrenalineSystem {
       // 检查玩家碰撞
       const distance = adrenaline.position.distanceTo(playerPosition);
       if (distance < 1.2) {
-        // 玩家获得肾上腺素
-        if (window.player && window.player.pickupAdrenaline) {
-          window.player.pickupAdrenaline();
-          if (window.game) {
-            window.game.updateUI();
+        // 玩家拾取肾上腺素（存入物品栏）
+        if (window.inventorySystem) {
+          const pickedUp = window.inventorySystem.addAdrenaline();
+          if (pickedUp && window.inventoryUI) {
+            window.inventoryUI.updateUI(window.inventorySystem);
           }
         }
 

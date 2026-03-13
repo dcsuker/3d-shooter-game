@@ -130,6 +130,17 @@ class Game {
     // 创建肾上腺素系统
     window.adrenalineSystem = new AdrenalineSystem(this.scene);
 
+    // 创建物品栏系统
+    window.inventorySystem = new InventorySystem();
+    window.inventoryUI = new InventoryUI();
+
+    // 创建投掷物系统
+    window.grenadeSystem = new GrenadeSystem(this.scene);
+    window.grenadeUI = new GrenadeUI();
+
+    // 创建投掷物拾取系统
+    window.grenadePickupSystem = new GrenadePickupSystem(this.scene);
+
     // 创建玩家
     window.player = new Player(this.scene, this.camera);
 
@@ -247,6 +258,25 @@ class Game {
     window.enemySystem.clearAll();
     window.medicalSystem.clearAll();
     window.adrenalineSystem.clearAll();
+
+    // 重置投掷物
+    if (window.grenadeSystem) {
+      window.grenadeSystem.clearAll();
+    }
+    if (window.grenadeUI) {
+      window.grenadeUI.updateUI(window.grenadeSystem);
+    }
+    if (window.grenadePickupSystem) {
+      window.grenadePickupSystem.clearAll();
+    }
+
+    // 重置物品栏
+    if (window.inventorySystem) {
+      window.inventorySystem.clearAll();
+    }
+    if (window.inventoryUI) {
+      window.inventoryUI.updateUI(window.inventorySystem);
+    }
 
     // 重置武器
     if (window.weapon) {
@@ -368,6 +398,12 @@ class Game {
     const modeText = document.getElementById('fire-mode-text');
     if (modeText) {
       modeText.textContent = window.player.isSemiAuto ? '单发' : '连发';
+    }
+
+    // 更新蹲下状态显示
+    const crouchStatus = document.getElementById('crouch-status');
+    if (crouchStatus) {
+      crouchStatus.style.display = window.player.isCrouching ? 'block' : 'none';
     }
   }
 
@@ -559,6 +595,21 @@ class Game {
 
       // 更新肾上腺素
       window.adrenalineSystem.update(this.deltaTime, playerPosition);
+
+      // 更新投掷物
+      if (window.grenadeSystem) {
+        window.grenadeSystem.update(this.deltaTime);
+      }
+
+      // 更新投掷物拾取
+      if (window.grenadePickupSystem) {
+        window.grenadePickupSystem.update(this.deltaTime, playerPosition);
+      }
+
+      // 更新物品栏（物品使用进度）
+      if (window.inventorySystem) {
+        window.inventorySystem.update(this.deltaTime);
+      }
 
       // 自动射击（按住鼠标左键）
       const player = window.player;

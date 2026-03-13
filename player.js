@@ -32,6 +32,13 @@ class Player {
     this.moveLeft = false;
     this.moveRight = false;
     this.isSprinting = false;
+    this.isCrouching = false; // 蹲下状态
+
+    // 蹲下属性
+    this.normalHeight = 2; // 正常玩家高度
+    this.crouchHeight = 1; // 蹲下时玩家高度
+    this.crouchMultiplier = 0.5; // 蹲下时速度倍率
+    this.cameraHeightOffset = 0; // 蹲下时相机高度偏移
 
     // 跳跃状态
     this.isJumping = false;
@@ -82,7 +89,7 @@ class Player {
     this.stamina = 100;
     this.maxStamina = 200; // 增加最大体力
     this.staminaDrainRate = 12; // 急跑时体力消耗速率（每秒）- 更慢
-    this.staminaRecoverRate = 35; // 休息时体力恢复速率（每秒）
+    this.staminaRecoverRate = 15; // 休息时体力恢复速率（每秒）
     this.minStaminaForSprint = 10; // 最小急跑体力阈值
 
     // 肾上腺素系统：可快速恢复体力
@@ -140,7 +147,26 @@ class Player {
           }
           break;
         case 'Space':
-          this.jump();
+          if (!this.isCrouching) {
+            this.jump();
+          }
+          break;
+        case 'KeyC':
+        case 'ControlLeft':
+        case 'ControlRight':
+          this.toggleCrouch();
+          break;
+        case 'KeyQ':
+          // 开始使用医疗包
+          if (window.inventorySystem) {
+            window.inventorySystem.startUseMedkit();
+          }
+          break;
+        case 'KeyE':
+          // 开始使用肾上腺素
+          if (window.inventorySystem) {
+            window.inventorySystem.startUseAdrenaline();
+          }
           break;
       }
     }, false);
@@ -181,6 +207,25 @@ class Player {
         case 'Numpad2':
           this.isSemiAuto = false;
           console.log('射击模式: 连发');
+          break;
+        case 'KeyG':
+          // 投掷手榴弹
+          this.throwGrenade('frag');
+          break;
+        case 'KeyF':
+          // 投掷闪光弹
+          this.throwGrenade('flash');
+          break;
+        case 'KeyV':
+          // 投掷烟雾弹
+          this.throwGrenade('smoke');
+          break;
+        case 'KeyQ':
+        case 'KeyE':
+          // 松开Q或E时取消使用物品
+          if (window.inventorySystem) {
+            window.inventorySystem.cancelUse();
+          }
           break;
       }
     }, false);
@@ -294,7 +339,9 @@ class Player {
 
     // 计算移动速度
     let currentSpeed = this.moveSpeed;
-    if (this.isSprinting) {
+    if (this.isCrouching) {
+      currentSpeed *= this.crouchMultiplier;
+    } else if (this.isSprinting) {
       currentSpeed *= this.sprintMultiplier;
     }
 
@@ -325,6 +372,11 @@ class Player {
 
     // 归一化移动方向
     if (moveDirection.length() > 0) {
+      // 移动时取消物品使用
+      if (window.inventorySystem && window.inventorySystem.isUsing) {
+        window.inventorySystem.cancelUse();
+      }
+
       moveDirection.normalize();
 
       // 应用移动
@@ -417,12 +469,12 @@ class Player {
         -this.worldBounds,
         Math.min(this.worldBounds, this.playerMesh.position.z)
       );
-
-      // 更新相机位置（跟随玩家）
-      this.camera.position.x = this.playerMesh.position.x;
-      this.camera.position.z = this.playerMesh.position.z;
-      this.camera.position.y = this.playerMesh.position.y + 1;
     }
+
+    // 更新相机位置（跟随玩家）- 始终执行
+    this.camera.position.x = this.playerMesh.position.x;
+    this.camera.position.z = this.playerMesh.position.z;
+    this.camera.position.y = this.playerMesh.position.y + 0.8 + this.cameraHeightOffset;
 
     // 处理跳跃
     this.updateJump(deltaTime);
@@ -522,11 +574,37 @@ class Player {
    * 跳跃
    */
   jump() {
-    if (this.canJump) {
+    if (this.canJump && !this.isCrouching) {
       this.verticalVelocity = this.jumpForce;
       this.canJump = false;
       this.isJumping = true;
       console.log('Jump!');
+    }
+  }
+
+  /**
+   * 切换蹲下状态
+   */
+  toggleCrouch() {
+    this.isCrouching = !this.isCrouching;
+
+    if (this.isCrouching) {
+      // 蹲下时缩小玩家网格
+      this.playerMesh.scale.y = 0.5;
+      this.cameraHeightOffset = -0.5; // 相机高度下降
+      // 取消急跑
+      this.isSprinting = false;
+      console.log('Crouching ON');
+    } else {
+      // 站起时恢复正常大小
+      this.playerMesh.scale.y = 1;
+      this.cameraHeightOffset = 0; // 恢复相机高度
+      console.log('Crouching OFF');
+    }
+
+    // 更新 UI 显示蹲下状态
+    if (window.game && window.game.updateUI) {
+      window.game.updateUI();
     }
   }
 
@@ -663,7 +741,9 @@ class Player {
     this.stamina = this.maxStamina;
     this.adrenaline = 0;
     this.playerMesh.position.set(0, 1, 0);
-    this.camera.position.set(0, 2, 0);
+    this.playerMesh.scale.y = 1; // 重置玩家高度
+    this.cameraHeightOffset = 0; // 重置相机高度偏移
+    this.camera.position.set(0, 1.8, 0);
     this.yaw = 0;
     this.pitch = 0;
     this.isHit = false;
@@ -671,6 +751,7 @@ class Player {
     this.isJumping = false;
     this.canJump = true;
     this.verticalVelocity = 0;
+    this.isCrouching = false; // 重置蹲下状态
     this.canEnterDoor = true; // 移除
     this.inDoorCooldown = false; // 移除
     this.currentFloor = 1; // 移除
@@ -750,6 +831,35 @@ class Player {
       this.stamina = this.maxStamina;
     }
     return true;
+  }
+
+  /**
+   * 投掷手榴弹/闪光弹/烟雾弹
+   * @param {string} type - 'frag', 'flash', 或 'smoke'
+   */
+  throwGrenade(type) {
+    if (!window.grenadeSystem) return;
+
+    const position = this.camera.position.clone();
+    const direction = new THREE.Vector3();
+    this.camera.getWorldDirection(direction);
+
+    let success = false;
+    switch (type) {
+      case 'frag':
+        success = window.grenadeSystem.throwFrag(position, direction);
+        break;
+      case 'flash':
+        success = window.grenadeSystem.throwFlash(position, direction);
+        break;
+      case 'smoke':
+        success = window.grenadeSystem.throwSmoke(position, direction);
+        break;
+    }
+
+    if (success && window.grenadeUI) {
+      window.grenadeUI.updateUI(window.grenadeSystem);
+    }
   }
 }
 

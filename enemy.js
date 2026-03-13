@@ -242,6 +242,24 @@ class EnemySystem {
         }
       }
 
+      // 处理致盲效果
+      if (enemy.userData.blinded) {
+        const blindElapsed = currentTime - enemy.userData.blindTime;
+        if (blindElapsed < enemy.userData.blindDuration) {
+          // 致盲中，不移动不射击
+          // 改变颜色为白色表示致盲
+          enemy.material = new THREE.MeshStandardMaterial({
+            color: 0xffffff,
+            emissive: 0x333333
+          });
+          continue;
+        } else {
+          // 恢复
+          enemy.userData.blinded = false;
+          enemy.material = this.enemyMaterial;
+        }
+      }
+
       // 向玩家移动
       const direction = new THREE.Vector3()
         .subVectors(playerPosition, enemy.position)

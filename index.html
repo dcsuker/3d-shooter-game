@@ -22,6 +22,7 @@
     </div>
     <div id="score-display">Score: <span id="score-value">0</span></div>
     <div id="fire-mode">模式: <span id="fire-mode-text">单发</span> (1:单发 2:连发)</div>
+    <div id="crouch-status" style="position: absolute; bottom: 110px; left: 20px; color: #fff; font-size: 16px; font-weight: bold; text-shadow: 0 0 3px #000; background: rgba(0, 0, 0, 0.5); padding: 5px 10px; border-radius: 5px; display: none;">蹲下中</div>
     <div id="crosshair">+</div>
     <div id="aim-hint" style="position: absolute; bottom: 80px; left: 50%; transform: translateX(-50%); color: rgba(255, 255, 255, 0.7); font-size: 14px; text-shadow: 0 0 3px #000; pointer-events: none; opacity: 1; transition: opacity 0.3s;">右键瞄准</div>
 
@@ -49,24 +50,34 @@
 
   <!-- Start Screen -->
   <div id="start-screen">
-    <h1>3D SHAPE SHOOTER</h1>
-    <div class="difficulty-select">
-      <h2>Select Difficulty</h2>
-      <button class="difficulty-btn" data-difficulty="easy">Easy (简单)</button>
-      <button class="difficulty-btn" data-difficulty="normal">Normal (普通)</button>
-      <button class="difficulty-btn" data-difficulty="hard">Hard (困难)</button>
+    <div class="start-left">
+      <h1>3D SHAPE SHOOTER</h1>
+      <div class="instructions">
+        <h2>Controls</h2>
+        <p><strong>WASD</strong> - Move</p>
+        <p><strong>Mouse</strong> - Look Around</p>
+        <p><strong>Left Click</strong> - Shoot</p>
+        <p><strong>R</strong> - Reload</p>
+        <p><strong>Space</strong> - Jump</p>
+        <p><strong>Shift</strong> - Sprint (急跑)</p>
+        <p><strong>C / Ctrl</strong> - Crouch (蹲下)</p>
+        <p><strong>Right Click</strong> - Aim (瞄准)</p>
+        <p><strong>G</strong> - Grenade (手榴弹)</p>
+        <p><strong>F</strong> - Flashbang (闪光弹)</p>
+        <p><strong>V</strong> - Smoke (烟雾弹)</p>
+        <p><strong>Q</strong> - Medkit (使用医疗包)</p>
+        <p><strong>E</strong> - Adrenaline (使用肾上腺素)</p>
+      </div>
     </div>
-    <div class="instructions">
-      <h2>Controls</h2>
-      <p><strong>WASD</strong> - Move</p>
-      <p><strong>Mouse</strong> - Look Around</p>
-      <p><strong>Left Click</strong> - Shoot</p>
-      <p><strong>R</strong> - Reload</p>
-      <p><strong>Space</strong> - Jump</p>
-      <p><strong>Shift</strong> - Sprint (急跑)</p>
-      <p><strong>Right Click</strong> - Aim (瞄准)</p>
+    <div class="start-right">
+      <div class="difficulty-select">
+        <h2>Select Difficulty</h2>
+        <button class="difficulty-btn" data-difficulty="easy">Easy (简单)</button>
+        <button class="difficulty-btn" data-difficulty="normal">Normal (普通)</button>
+        <button class="difficulty-btn" data-difficulty="hard">Hard (困难)</button>
+      </div>
+      <button id="start-button" class="hidden">START GAME</button>
     </div>
-    <button id="start-button" class="hidden">START GAME</button>
   </div>
 
   <!-- Game Over Screen -->
@@ -85,6 +96,9 @@
   <script src="enemy.js"></script>
   <script src="medical.js"></script>
   <script src="adrenaline.js"></script>
+  <script src="inventory.js"></script>
+  <script src="grenade.js"></script>
+  <script src="grenadePickup.js"></script>
   <script src="weapon.js"></script>
   <script src="player.js"></script>
   <script src="game.js"></script>

@@ -110,11 +110,11 @@ class MedicalSystem {
       // 检查玩家碰撞
       const distance = medical.position.distanceTo(playerPosition);
       if (distance < 1.5) {
-        // 玩家获得医疗包
-        if (window.player) {
-          window.player.heal(medical.userData.value);
-          if (window.game) {
-            window.game.updateUI();
+        // 玩家拾取医疗包（存入物品栏）
+        if (window.inventorySystem) {
+          const pickedUp = window.inventorySystem.addMedkit();
+          if (pickedUp && window.inventoryUI) {
+            window.inventoryUI.updateUI(window.inventorySystem);
           }
         }
 
