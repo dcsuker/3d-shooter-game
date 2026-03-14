@@ -42,7 +42,9 @@ class BulletSystem {
       velocity: direction.clone().normalize().multiplyScalar(this.bulletSpeed),
       createdAt: Date.now(),
       active: true,
-      direction: direction.clone().normalize()
+      direction: direction.clone().normalize(),
+      startPosition: position.clone(), // 记录起始位置
+      distanceTraveled: 0 // 已移动距离
     };
 
     this.scene.add(bullet);
@@ -88,42 +90,46 @@ class BulletSystem {
         continue;
       }
 
-      // 创建轨迹粒子（每隔一帧）
-      if (Math.random() > 0.5) {
-        this.createTrailParticle(bullet.position.clone());
-      }
-
       // 预测新位置
-      const prevPosition = bullet.position.clone();
-      const newPosition = bullet.position.clone().add(
-        bullet.userData.velocity.clone().multiplyScalar(deltaTime)
-      );
+      const movement = bullet.userData.velocity.clone().multiplyScalar(deltaTime);
+      const newPosition = bullet.position.clone().add(movement);
 
-      // 创建子弹边界盒
-      const bulletBox = new THREE.Box3();
-      const bulletHalfSize = 0.1;
-      bulletBox.setFromCenterAndSize(newPosition, new THREE.Vector3(bulletHalfSize, bulletHalfSize, bulletHalfSize));
+      // 更新已移动距离
+      bullet.userData.distanceTraveled += movement.length();
 
-      // 检查与障碍物的碰撞
-      let collided = false;
-      if (window.gameScene && window.gameScene.obstacles) {
-        for (const obstacle of window.gameScene.obstacles) {
-          const obstacleBox = new THREE.Box3().setFromObject(obstacle);
-          if (bulletBox.intersectsBox(obstacleBox)) {
-            collided = true;
-            break;
+      // 子弹必须移动超过3单位距离才开始碰撞检测（避免枪口碰撞）
+      if (bullet.userData.distanceTraveled > 3) {
+        // 创建轨迹粒子
+        if (Math.random() > 0.5) {
+          this.createTrailParticle(bullet.position.clone());
+        }
+
+        // 创建子弹边界盒
+        const bulletBox = new THREE.Box3();
+        const bulletHalfSize = 0.1;
+        bulletBox.setFromCenterAndSize(newPosition, new THREE.Vector3(bulletHalfSize, bulletHalfSize, bulletHalfSize));
+
+        // 检查与障碍物的碰撞
+        let collided = false;
+        if (window.gameScene && window.gameScene.obstacles) {
+          for (const obstacle of window.gameScene.obstacles) {
+            const obstacleBox = new THREE.Box3().setFromObject(obstacle);
+            if (bulletBox.intersectsBox(obstacleBox)) {
+              collided = true;
+              break;
+            }
           }
+        }
+
+        if (collided) {
+          // 子弹击中障碍物，移除
+          this.removeBullet(i);
+          continue;
         }
       }
 
-      // 只有在没有碰撞时才更新位置
-      if (!collided) {
-        bullet.position.copy(newPosition);
-      } else {
-        // 子弹击中障碍物，移除
-        this.removeBullet(i);
-        return;
-      }
+      // 更新子弹位置
+      bullet.position.copy(newPosition);
 
       // 检查是否超出边界
       if (

@@ -15,7 +15,8 @@ class InventorySystem {
     this.maxItems = 5;
 
     // 使用时间（毫秒）
-    this.useTime = 5000; // 5秒
+    this.useTime = 5000; // 医疗包 5秒
+    this.adrenalineUseTime = 2500; // 肾上腺素 2.5秒（减少50%）
 
     // 当前使用状态
     this.isUsing = false;
@@ -128,8 +129,9 @@ class InventorySystem {
     // 检查条件
     if (this.items.adrenaline <= 0) return false;
     if (!window.player) return false;
-    if (window.player.stamina >= window.player.maxStamina) {
-      this.showMessage('体力已满');
+    // 肾上腺素可以恢复体力和血量，只要有一项未满就可以使用
+    if (window.player.stamina >= window.player.maxStamina && window.player.health >= window.player.maxHealth) {
+      this.showMessage('体力和生命值已满');
       return false;
     }
 
@@ -174,8 +176,11 @@ class InventorySystem {
   update(deltaTime) {
     if (!this.isUsing) return;
 
+    // 根据物品类型选择使用时间
+    const currentUseTime = this.currentItemType === 'adrenaline' ? this.adrenalineUseTime : this.useTime;
+
     const elapsed = Date.now() - this.useStartTime;
-    this.useProgress = elapsed / this.useTime;
+    this.useProgress = elapsed / currentUseTime;
 
     // 更新进度条
     if (this.progressBar) {
@@ -202,11 +207,14 @@ class InventorySystem {
       this.showUseMessage('医疗包', '+25 HP');
     } else if (this.currentItemType === 'adrenaline') {
       this.items.adrenaline--;
+      // 恢复体力
       window.player.stamina += 50;
       if (window.player.stamina > window.player.maxStamina) {
         window.player.stamina = window.player.maxStamina;
       }
-      this.showUseMessage('肾上腺素', '+50 体力');
+      // 恢复血量（比医疗包少）
+      window.player.heal(15);
+      this.showUseMessage('肾上腺素', '+50 体力, +15 HP');
     }
 
     // 播放使用音效

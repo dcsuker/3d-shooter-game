@@ -152,9 +152,14 @@ class Player {
           }
           break;
         case 'KeyC':
-        case 'ControlLeft':
-        case 'ControlRight':
           this.toggleCrouch();
+          break;
+        case 'Tab':
+          // 打开武器轮盘
+          event.preventDefault();
+          if (window.playerInventory) {
+            window.playerInventory.openWheel();
+          }
           break;
         case 'KeyQ':
           // 开始使用医疗包
@@ -198,6 +203,13 @@ class Player {
             window.weapon.reload();
           }
           break;
+        case 'Tab':
+          // 关闭武器轮盘
+          event.preventDefault();
+          if (window.playerInventory) {
+            window.playerInventory.closeWheel();
+          }
+          break;
         case 'Digit1':
         case 'Numpad1':
           this.isSemiAuto = true;
@@ -212,13 +224,25 @@ class Player {
           // 投掷手榴弹
           this.throwGrenade('frag');
           break;
-        case 'KeyF':
-          // 投掷闪光弹
+        case 'KeyH':
+          // 投掷闪光弹（改为H键）
           this.throwGrenade('flash');
           break;
         case 'KeyV':
           // 投掷烟雾弹
           this.throwGrenade('smoke');
+          break;
+        case 'Digit1':
+          // 切换到武器槽1
+          if (window.playerInventory) {
+            window.playerInventory.switchToWeapon(0);
+          }
+          break;
+        case 'Digit2':
+          // 切换到武器槽2
+          if (window.playerInventory) {
+            window.playerInventory.switchToWeapon(1);
+          }
           break;
         case 'KeyQ':
         case 'KeyE':
@@ -232,6 +256,12 @@ class Player {
 
     // 鼠标移动（视角控制）
     document.addEventListener('mousemove', (event) => {
+      // 如果武器轮盘打开，处理轮盘选择
+      if (window.playerInventory && window.playerInventory.wheelOpen) {
+        window.playerInventory.handleWheelMouseMove(event.clientX, event.clientY);
+        return;
+      }
+
       if (!this.pointerLocked) {
         return;
       }
@@ -314,10 +344,11 @@ class Player {
    * @returns {THREE.Vector3} - 射击起始位置
    */
   getShootPosition() {
-    // 从相机位置稍微向前一点作为子弹起点
+    // 从相机位置向前偏移，确保子弹不会与玩家碰撞
     const direction = new THREE.Vector3();
     this.camera.getWorldDirection(direction);
-    return this.camera.position.clone().add(direction.multiplyScalar(1));
+    // 向前偏移1.5单位，避免与玩家模型碰撞
+    return this.camera.position.clone().add(direction.multiplyScalar(1.5));
   }
 
   /**

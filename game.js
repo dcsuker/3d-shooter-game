@@ -144,6 +144,12 @@ class Game {
     // 创建玩家
     window.player = new Player(this.scene, this.camera);
 
+    // 创建玩家物品栏（武器和弹药）
+    window.playerInventory = new PlayerInventory();
+
+    // 创建武器拾取系统
+    window.weaponPickupSystem = new WeaponPickupSystem(this.scene);
+
     // 创建武器系统
     window.weapon = new Weapon(this.scene, this.camera, window.player.playerMesh);
     window.weaponUI = new WeaponUI();
@@ -153,12 +159,29 @@ class Game {
     // 设置难度选择监听
     this.setupDifficultySelection();
 
+    // 设置武器拾取按键监听
+    this.setupPickupInput();
+
     // 绑定 this
     this.animate = this.animate.bind(this);
 
     // 开始游戏循环
     this.lastTime = performance.now();
     requestAnimationFrame(this.animate);
+  }
+
+  /**
+   * 设置拾取输入
+   */
+  setupPickupInput() {
+    document.addEventListener('keydown', (event) => {
+      if (event.code === 'KeyF' && window.game.isRunning) {
+        // F键拾取物品
+        if (window.weaponPickupSystem && window.weaponPickupSystem.nearbyPickup) {
+          window.weaponPickupSystem.pickupItem();
+        }
+      }
+    });
   }
 
   /**
@@ -238,6 +261,14 @@ class Game {
     this.kills = 0;
     this.combo = 0;
 
+    // 给玩家一个初始武器（AK47）
+    if (window.playerInventory && !window.playerInventory.currentWeapon) {
+      const ak47Def = WEAPONS.ak47;
+      window.playerInventory.pickupWeapon('ak47', ak47Def, ak47Def.magazineSize);
+      // 给一些初始弹药
+      window.playerInventory.addAmmo('bullet_762', 60);
+    }
+
     // 确保指针处于锁定状态
     if (window.player && !window.player.pointerLocked) {
       window.player.requestPointerLock();
@@ -258,6 +289,21 @@ class Game {
     window.enemySystem.clearAll();
     window.medicalSystem.clearAll();
     window.adrenalineSystem.clearAll();
+
+    // 重置玩家物品栏
+    if (window.playerInventory) {
+      window.playerInventory.reset();
+      // 给玩家一个初始武器（AK47）
+      const ak47Def = WEAPONS.ak47;
+      window.playerInventory.pickupWeapon('ak47', ak47Def, ak47Def.magazineSize);
+      // 给一些初始弹药
+      window.playerInventory.addAmmo('bullet_762', 60);
+    }
+
+    // 重置武器拾取系统
+    if (window.weaponPickupSystem) {
+      window.weaponPickupSystem.clearAll();
+    }
 
     // 重置投掷物
     if (window.grenadeSystem) {
@@ -445,8 +491,8 @@ class Game {
       // 移除子弹
       window.bulletSystem.removeBullet(bulletIndex);
 
-      // 对敌人造成伤害
-      const damage = 10; // 子弹伤害
+      // 对敌人造成伤害（使用武器伤害值）
+      const damage = window.weapon && window.weapon.damage ? window.weapon.damage : 10;
       const isDead = window.enemySystem.damageEnemy(enemy, damage);
 
       // 显示击中特效
@@ -583,11 +629,18 @@ class Game {
         window.weapon.update(this.deltaTime);
       }
 
+      // 获取玩家位置（多个系统需要使用）
+      const playerPosition = window.player.getPosition();
+
+      // 更新武器拾取系统
+      if (window.weaponPickupSystem) {
+        window.weaponPickupSystem.update(this.deltaTime, playerPosition);
+      }
+
       // 更新子弹
       window.bulletSystem.update(this.deltaTime);
 
       // 更新敌人
-      const playerPosition = window.player.getPosition();
       window.enemySystem.update(this.deltaTime, playerPosition);
 
       // 更新医疗包
